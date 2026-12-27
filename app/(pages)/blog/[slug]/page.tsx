@@ -24,7 +24,7 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const post = await getPost(slug);
-  if (!post) return { title: 'Post not found' };
+  if (!post) return { title: 'Segmentation fault: page not found' };
   return {
     title: post.title,
     description: post.excerpt,
