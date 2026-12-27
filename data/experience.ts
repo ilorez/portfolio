@@ -2,17 +2,25 @@ export interface Experience {
   slug: string;
   title: string;
   company: string;
-  location: string;
+  location?: string;
   dates: string;
   description: string;
-  did: string[];
-  skills: string[];
-  logo: string;
-  links: { title: string; url: string }[];
+  /** Without it, the entry has no page of its own. */
+  did?: string[];
+  skills?: string[];
+  logo?: string;
+  links?: { title: string; url: string }[];
   project?: string;
 }
 
 export const experience: Experience[] = [
+  {
+    slug: 'mcsp-human-capital-division',
+    title: 'Intern, Human Capital Division',
+    company: 'MCSP',
+    dates: 'Current',
+    description: 'My current internship, in the Human Capital Division, a department of MCSP.',
+  },
   {
     slug: 'allobaba-software-developer-intern',
     title: 'Software Developer Intern',
@@ -58,8 +66,10 @@ export const experience: Experience[] = [
   },
 ];
 
-/** Open questions for Zobair, shown on the resume outside production. */
-export const experienceConfirm = 'Where is your current internship, since when, and may the site name it?';
+/** Entries with enough to tell on a page of their own. */
+export const experiencePages = experience.filter((e) => e.did);
+
+/** Open question for Zobair, shown on the resume outside production. */
 export const educationConfirm = 'The old site said "Oct 2026, in progress" for 1337 and UM6P. Are these end dates right?';
 
 export const education = [

@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { Confirm } from '@/components/ui';
-import { certifications, education, educationConfirm, experience, experienceConfirm } from '@/data/experience';
+import { certifications, education, educationConfirm, experience } from '@/data/experience';
 import { clubs } from '@/data/life';
 import { projects } from '@/data/projects';
 import { languages, site, skills, socials } from '@/data/site';
@@ -35,14 +35,17 @@ export default function Resume() {
         <div className="grid content-start gap-12">
           <section>
             <h2 className={h2}>Experience</h2>
-            <div className="mb-6 empty:hidden"><Confirm>{experienceConfirm}</Confirm></div>
             {experience.map((e) => (
               <div key={e.slug} className="mb-6 break-inside-avoid">
                 <h3 className="font-bold">{e.title}, {e.company}</h3>
-                <p className="text-muted">{e.dates}, {e.location}</p>
-                <ul className="mt-2 list-disc space-y-1 pl-5">
-                  {e.did.map((x) => <li key={x}>{x}</li>)}
-                </ul>
+                <p className="text-muted">{[e.dates, e.location].filter(Boolean).join(', ')}</p>
+                {e.did ? (
+                  <ul className="mt-2 list-disc space-y-1 pl-5">
+                    {e.did.map((x) => <li key={x}>{x}</li>)}
+                  </ul>
+                ) : (
+                  <p className="mt-2">{e.description}</p>
+                )}
               </div>
             ))}
           </section>

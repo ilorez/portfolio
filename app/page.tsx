@@ -87,9 +87,15 @@ export default async function Home() {
           <ul>
             {experience.map((e) => (
               <li key={e.slug} className="flex flex-wrap items-baseline justify-between gap-x-6 border-t border-rule py-4">
-                <Link href={`/experience/${e.slug}`} className="textlink font-bold">
-                  {e.title}, {e.company}
-                </Link>
+                {e.did ? (
+                  <Link href={`/experience/${e.slug}`} className="textlink font-bold">
+                    {e.title}, {e.company}
+                  </Link>
+                ) : (
+                  <span className="font-bold">
+                    {e.title}, {e.company}
+                  </span>
+                )}
                 <span className="text-muted">{e.dates}</span>
               </li>
             ))}
