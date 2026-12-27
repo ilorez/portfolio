@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { discord, showNotes, site, socials } from '@/data/site';
+import { CatLogo } from './Cat';
 import { ModeSwitch } from './ModeSwitch';
 import { ThemeToggle } from './ThemeToggle';
 
@@ -13,11 +14,14 @@ const nav = [
 /** Header and footer of the pages both versions share. */
 export function Header() {
   return (
-    <header className="no-print border-b border-rule">
+    <header className="no-print border-b border-rule bg-bg md:sticky md:top-0 md:z-10">
       <div className="wrap flex flex-wrap items-center justify-between gap-x-6 py-2">
-        <Link href="/" className="py-2 font-bold hover:underline hover:underline-offset-4">
-          {site.handle}
-        </Link>
+        <div className="flex items-center gap-2">
+          <CatLogo />
+          <Link href="/" className="py-2 font-bold hover:underline hover:underline-offset-4">
+            {site.handle}
+          </Link>
+        </div>
         <nav aria-label="Main" className="flex flex-wrap items-center gap-x-5 max-sm:gap-x-4 max-sm:text-sm">
           {nav.map(([label, href]) => (
             <Link key={href} href={href} className="py-2 hover:underline hover:underline-offset-4">

@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { CatLogo } from '@/components/Cat';
 import { ModeSwitch } from '@/components/ModeSwitch';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { Code } from './Code';
@@ -131,8 +132,11 @@ export function Debugger({ program }: { program: Program }) {
     <div className="dbg max-lg:pb-32">
       <h1 className="sr-only">Zobair Najdaoui, full-stack developer: debug mode</h1>
 
-      <header className="flex flex-wrap items-center justify-between gap-x-8 gap-y-2 border-b border-rule px-4 py-2 lg:col-span-3">
-        <ModeSwitch current="debug" />
+      <header className="flex flex-wrap items-center justify-between gap-x-5 gap-y-2 border-b border-rule px-4 py-2 lg:col-span-3">
+        <div className="flex items-center gap-3">
+          <CatLogo progress={history.length} />
+          <ModeSwitch current="debug" />
+        </div>
         <div
           role="toolbar"
           aria-label="Debugger"

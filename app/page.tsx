@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
+import { CatLogo } from '@/components/Cat';
 import { ModeSwitch } from '@/components/ModeSwitch';
 import { ProjectCard } from '@/components/ProjectCard';
 import { SocialIcons } from '@/components/SocialIcons';
@@ -37,7 +38,11 @@ export default async function Home() {
       <a href="#main" className="sr-only focus:not-sr-only">
         Skip to content
       </a>
-      <header className="flex flex-col justify-center gap-5 pt-10 lg:sticky lg:top-0 lg:h-dvh lg:min-h-160 lg:self-start lg:py-8">
+      <header className="flex flex-col justify-center gap-5 pt-10 lg:sticky lg:top-0 lg:h-dvh lg:min-h-176 lg:self-start lg:py-8">
+        <div className="flex items-center gap-2">
+          <CatLogo />
+          <span className="font-bold">{site.handle}</span>
+        </div>
         <Image src="/photos/portrait.webp" alt="Zobair Najdaoui speaking into a microphone" width={480} height={480} sizes="160px" preload className="size-32 rounded-full grayscale lg:size-40" />
         <div>
           <h1 className="display text-3xl">{site.name}</h1>
