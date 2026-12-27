@@ -10,6 +10,7 @@ const config: NextConfig = {
         destination: '/projects/jelba-vaccine-reminder-platform',
         permanent: true,
       },
+      { source: '/projects/handyscript', destination: '/projects', permanent: true },
     ];
   },
 };

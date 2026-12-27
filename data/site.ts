@@ -4,7 +4,7 @@ export const site = {
   name: 'Zobair Najdaoui',
   email: 'zobirnajdaoui@gmail.com',
   location: 'Marrakech, Morocco',
-  bio: "Full-stack developer with over 3 years of experience in creating impactful web solutions. Skilled in MERN stack, TypeScript/JavaScript, Python, and PHP. Led a team to develop a platform that improved a startup's efficiency by 40%. Focuses on building user-friendly applications and is dedicated to continuous learning.",
+  bio: "Full-stack developer with over 3 years of experience in creating impactful web solutions. Skilled in MERN stack, TypeScript/JavaScript, Python, and PHP. Finished the 1337 common core in two years and now on an internship. Focuses on building user-friendly applications and is dedicated to continuous learning.",
   cv: 'https://drive.google.com/file/d/1gw9zmTMhIsf5XD0FwyxCb9eHSDMlcTd-/view?usp=drive_link',
 };
 
@@ -15,9 +15,6 @@ export const socials = [
   { name: 'Monkeytype', url: 'https://monkeytype.com/profile/ilorez' },
 ];
 export const discord = '@ilorz';
-
-/** Notes to Zobair. They show in dev and preview, never on the production site. */
-export const showNotes = process.env.VERCEL_ENV !== 'production';
 
 export const services = [
   {
@@ -41,7 +38,7 @@ export const services = [
 export const skills: Record<string, string[]> = {
   'Languages and frameworks': ['C', 'C++', 'Python', 'JavaScript', 'TypeScript', 'MERN stack', 'Node.js', 'React.js', 'Next.js', 'NestJS', 'FastAPI', 'Laravel', 'PHP', 'REST APIs'],
   'DevOps and systems': ['Linux', 'Bash', 'Shell scripting', 'Networking', 'VM', 'Docker', 'Git', 'GitFlow'],
-  'Tools and data': ['PostgreSQL', 'MongoDB', 'MySQL', 'Firebase', 'Redux.js', 'Tailwind CSS', 'Selenium', 'Tkinter', 'JSON', 'Microsoft Excel', 'Authorization', 'Secure network architecture', 'Agile development'],
+  'Tools and data': ['PostgreSQL', 'Prisma', 'RabbitMQ', 'MongoDB', 'MySQL', 'Firebase', 'Redux.js', 'Tailwind CSS', 'Selenium', 'Tkinter', 'JSON', 'Microsoft Excel', 'Authorization', 'Secure network architecture', 'Agile development'],
   'Working with people': ['Problem solving', 'Team collaboration', 'Critical thinking', 'Communication', 'Lifelong learning', 'Innovation research', 'UX'],
 };
 

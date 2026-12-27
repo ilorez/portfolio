@@ -286,11 +286,6 @@ export function Debugger({ program }: { program: Program }) {
                 )}
                 <p className="max-w-prose">{line.say}</p>
                 {line.links && <LinkRow links={line.links} />}
-                {line.confirm?.map((q) => (
-                    <p key={q} className="mt-3 max-w-prose border border-dashed border-stop px-3 py-1.5 text-sm">
-                      <strong>To confirm:</strong> {q}
-                    </p>
-                  ))}
               </div>
               {line.image && (
                 // eslint-disable-next-line @next/next/no-img-element -- small local webp, swapped on every step

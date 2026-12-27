@@ -2,17 +2,15 @@
 export const clubs = {
   goodminton: {
     name: 'Goodminton',
-    what: 'badminton club',
+    what: 'badminton club at UM6P',
     role: 'president',
-    text: 'I am the president of Goodminton, my badminton club. It keeps running next to everything else I do.',
-    confirm: 'Is Goodminton a 1337 or a UM6P club? Since when, how many members, and is there a page to link?',
+    text: 'I am the president of Goodminton, the badminton club at UM6P. It keeps running next to everything else I do.',
   },
   ai: {
     name: '1337AI',
     what: 'AI club at 1337',
     role: 'logistics lead',
     text: 'I lead logistics for 1337AI, the AI club at 1337.',
-    confirm: 'Since when, and which 1337AI events can I name?',
   },
 };
 

@@ -15,8 +15,8 @@ export interface Project {
   team?: { name: string; role?: string; url?: string }[];
   image?: { src: string; alt: string; width: number; height: number };
   post?: { slug: string; title: string };
-  /** Questions for Zobair. Shown in dev and preview only. */
-  confirm?: string[];
+  /** Function name in the debugger, when the title is not a good one. */
+  fn?: string;
 }
 
 /** Strongest first. Both versions of the site follow this order. */
@@ -30,7 +30,7 @@ export const projects: Project[] = [
     about:
       'A web server with no networking library and no framework. It takes raw bytes from a TCP socket, parses the request, routes it through an Nginx-style config file, runs CGI scripts when needed and sends the response back.',
     did: [
-      'Built the non-blocking I/O multiplexing with epoll, so a single thread can hold up to 900 connections.',
+      'Built the non-blocking I/O multiplexing with epoll, so a single thread serves every client.',
       'Wired CGI pipes into the same event loop, so a slow script never blocks other clients.',
     ],
     features: [
@@ -43,27 +43,35 @@ export const projects: Project[] = [
     stack: ['C++98', 'epoll', 'TCP sockets', 'CGI', 'Linux'],
     repo: 'https://github.com/ilorez/webserv',
     team: [{ name: 'aezghari' }, { name: 'mohalaou' }],
-    confirm: ['The "900 connections" figure comes from the README. Is it measured?'],
   },
   {
     slug: 'ft-transcendence',
-    title: 'ft_transcendence',
-    summary: 'The last big team project of the 42 common core: a full web application, from the database to deployment.',
-    role: 'DevOps and backend',
+    title: 'UM6P Rackets (ft_transcendence)',
+    fn: 'ft_transcendence',
+    year: '2026',
+    summary: 'One platform for the racket-sport clubs of UM6P: join a club, book training, play ranked matches.',
+    role: 'Club backend, sessions, admin and infrastructure',
     about:
-      'ft_transcendence closes the 42 common core. A team designs, builds and ships a complete web application together. I took the infrastructure and part of the backend.',
+      'UM6P Rackets is our ft_transcendence, the project that closes the 42 common core. It lets the tennis, padel, badminton, squash and table tennis clubs of UM6P run in one place. Behind nginx, a gateway and three NestJS services talk through RabbitMQ, and each service has its own PostgreSQL schema. We were four; I was also project manager.',
     did: [
-      'Built the club backend.',
-      'Built session handling.',
-      'Built the admin side.',
-      'Set up and ran the infrastructure.',
+      'Built the club backend: clubs, roles, join requests, matches, announcements and documents.',
+      'Built the training sessions: a weekly plan, real sessions per date, and a row lock so two players never get the same last spot.',
+      'Built the admin area, frontend and backend, with charts of how the platform is used.',
+      'Designed the permissions for admins, coaches, leaders and members, checked on the server for every request.',
+      'Built the infrastructure with Abdellah Nsila: Docker, nginx, RabbitMQ, the database, and one make command to start it all.',
     ],
-    stack: [],
-    confirm: [
-      'What does your version of the app do, in one sentence?',
-      'Which stack did you use (framework, database, proxy, monitoring)?',
-      'Who was on the team, and is there a repo or demo I can link? I found none on your public GitHub.',
-      'Is it finished and validated? What year?',
+    features: [
+      'Ranked matches with a referee, and a leaderboard per club',
+      'Live notifications over WebSockets',
+      'Email and Google sign-in',
+      'Achievements, levels and match history',
+    ],
+    stack: ['Next.js', 'NestJS', 'TypeScript', 'PostgreSQL', 'Prisma', 'RabbitMQ', 'Socket.IO', 'Docker', 'nginx', 'Tailwind CSS'],
+    repo: 'https://github.com/um6p-rackets/monorepo',
+    team: [
+      { name: 'Hamza Wahmane', role: 'product owner, frontend', url: 'https://github.com/Wahmane-Hamza' },
+      { name: 'Abdellah Nsila', role: 'tech lead', url: 'https://github.com/Abdellah-Nsila' },
+      { name: 'ablabib', role: 'real time and notifications' },
     ],
   },
   {
@@ -83,7 +91,6 @@ export const projects: Project[] = [
     stack: ['Docker', 'Docker Compose', 'NGINX', 'MariaDB', 'WordPress', 'PHP-FPM', 'Redis', 'Bash', 'Linux'],
     image: { src: '/blog/inception-the-complete-guide/1.webp', alt: 'Diagram of the Inception infrastructure: NGINX, WordPress and MariaDB in one Docker network with two volumes', width: 891, height: 739 },
     post: { slug: 'inception-the-complete-guide', title: 'Inception, the complete guide' },
-    confirm: ['The repo link is left out for now. Add it here when you are ready.'],
   },
   {
     slug: 'jelba-vaccine-reminder-platform',
@@ -115,35 +122,6 @@ export const projects: Project[] = [
     ],
     image: { src: '/blog/jelba-ma-healthcare-hackathon/3.webp', alt: 'All participants of the Cursor x MiniMax x Healthcare Hackathon on stage', width: 1600, height: 1066 },
     post: { slug: 'jelba-ma-healthcare-hackathon', title: 'Building Jelba.ma: a 3-day healthcare hackathon journey' },
-  },
-  {
-    slug: 'um6p-rackets',
-    title: 'UM6P Rackets',
-    summary: 'A web platform for racket sports at UM6P.',
-    role: 'Full-stack',
-    about: 'A web platform for racket sports at UM6P, with a Next.js frontend and a NestJS backend.',
-    stack: ['Next.js', 'NestJS', 'TypeScript'],
-    confirm: [
-      'I only know the name and the stack. What can players do with it (book courts, find partners, tournaments)?',
-      'Is it live, and is it tied to Goodminton? Any link, screenshots or teammates?',
-    ],
-  },
-  {
-    slug: 'herbs-shorts-studio',
-    title: 'Herbs Shorts Studio',
-    year: '2026',
-    summary: 'Type an idea, get a finished vertical video: research, script, voice, clips and render.',
-    role: 'Everything, side project',
-    about:
-      'An automation studio for short videos about herbs, in Arabic and English. It turns one idea into a finished vertical video, and stops for my approval after the script and after the final cut. Every step can be edited, commented on and redone.',
-    features: [
-      'Research with sources, and a fact check of each sentence in the script',
-      'Comments and edits become rules for the next videos',
-      'Changing one step marks later steps out of date and redoes only those',
-      'Nothing is published without a click',
-    ],
-    stack: ['Python', 'FastAPI', 'PostgreSQL', 'Next.js', 'FFmpeg', 'Docker'],
-    confirm: ['It has no public repo. Are you happy to show it, and do you want to link the channels once they are live?'],
   },
   {
     slug: 'scrapy-web-scraping-platform',
@@ -185,21 +163,6 @@ export const projects: Project[] = [
       { name: 'Meriem Maatouqui' },
       { name: 'Abdellah Nsila', url: 'https://github.com/Abdellah-Nsila' },
     ],
-  },
-  {
-    slug: 'handyscript',
-    title: 'HandyScript',
-    year: '2023',
-    summary: 'JavaScript modules that extend the core language.',
-    role: 'Contributor',
-    about: 'A set of useful JavaScript modules that extends the JavaScript core context.',
-    stack: ['JavaScript', 'TypeScript'],
-    repo: 'https://github.com/handyscript/handyscript',
-    team: [
-      { name: 'Yassine Bouba', url: 'https://github.com/vvhybe' },
-      { name: 'Abdessamad Zalmadi', url: 'https://github.com/tchisama' },
-    ],
-    confirm: ['handyscript.tech no longer answers, so I dropped that link. Is "Contributor" and the year 2023 right?'],
   },
 ];
 

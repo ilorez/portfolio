@@ -46,7 +46,7 @@ export default function Resume() {
           </section>
           <section>
             <h2 className={h2}>Projects</h2>
-            {projects.slice(0, 6).map((p) => (
+            {projects.map((p) => (
               <div key={p.slug} className="mb-5 break-inside-avoid">
                 <h3 className="font-bold">{p.title}</h3>
                 <p>{p.summary}</p>

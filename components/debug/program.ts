@@ -6,8 +6,8 @@ import type { Fn, Line, Program, Vars } from './engine';
 
 /** Writes the shared content as source code. All facts come from data/ and content/. */
 
-type Lang = 'ts' | 'cpp' | 'py' | 'sh';
-const LANG: Record<string, Lang> = { webserv: 'cpp', inception: 'sh', 'herbs-shorts-studio': 'py' };
+type Lang = 'ts' | 'cpp' | 'sh';
+const LANG: Record<string, Lang> = { webserv: 'cpp', inception: 'sh' };
 
 const syntax: Record<Lang, {
   open: (name: string) => string;
@@ -19,7 +19,6 @@ const syntax: Record<Lang, {
 }> = {
   ts: { open: (n) => `function ${n}() {`, set: (n, v) => `const ${n} = ${v}`, call: (n, v) => `${n}(${v})`, comment: '//', ret: 'return shipped', close: '}' },
   cpp: { open: (n) => `int ${n}() {`, set: (n, v) => `std::string ${n} = ${v};`, call: (n, v) => `${n}(${v});`, comment: '//', ret: 'return 0;', close: '}' },
-  py: { open: (n) => `def ${n}():`, set: (n, v) => `${n} = ${v}`, call: (n, v) => `${n}(${v})`, comment: '#', ret: 'return shipped', close: '' },
   sh: { open: (n) => `${n}() {`, set: (n, v) => `${n}=${v}`, call: (n, v) => `${n} ${v}`, comment: '#', ret: 'return 0', close: '}' },
 };
 
@@ -28,16 +27,16 @@ const link = (href: string) => ({ href, text: href.replace(/^https?:\/\/(www\.)?
 
 /** jelba-vaccine-reminder-platform -> jelba */
 const fnName = (p: Project) =>
-  p.title.toLowerCase().replace(/\.ma$/, '').replace(/[^a-z0-9]+/g, '_');
+  p.fn ?? p.title.toLowerCase().replace(/\.ma$/, '').replace(/[^a-z0-9]+/g, '_');
 
 function projectVars(p: Project): Vars {
   return {
     project: p.title,
     role: p.role,
     ...(p.year && { year: Number(p.year) }),
-    stack: p.stack.length ? p.stack : null,
     repo: p.repo ? link(p.repo) : null,
     demo: p.demo ? link(p.demo) : null,
+    stack: p.stack.length ? p.stack : null,
     ...(p.team && { team: p.team.map((t) => t.name) }),
     ...(p.post && { post: { text: p.post.title, href: `/blog/${p.post.slug}` } }),
   };
@@ -52,7 +51,7 @@ function projectFn(p: Project): Fn {
     ...(p.features ?? []).map((text) => ({ call: 'feature', text })),
   ];
   const vars = projectVars(p);
-  const base = { say: p.about, image: p.image && { src: p.image.src, alt: p.image.alt }, confirm: p.confirm };
+  const base = { say: p.about, image: p.image && { src: p.image.src, alt: p.image.alt } };
   const lines: Line[] = [
     { code: `${x.comment} ${p.summary}` },
     { code: x.open(name) },
@@ -83,7 +82,6 @@ const buildLine = (p: Project): Line => ({
   vars: projectVars(p),
   say: p.summary,
   image: p.image && { src: p.image.src, alt: p.image.alt },
-  confirm: p.confirm,
 });
 
 function schools(): Fn {
@@ -98,7 +96,6 @@ function schools(): Fn {
         run: true,
         vars: { school: e.school, degree: e.degree, dates: e.dates },
         say: e.text,
-        confirm: e.confirm ? [e.confirm] : undefined,
       })),
       { code: '}' },
     ],
@@ -124,7 +121,7 @@ function internships(): Fn {
   };
 }
 
-export function buildProgram(posts: { slug: string; title: string }[], notes: boolean): Program {
+export function buildProgram(posts: { slug: string; title: string }[]): Program {
   const { goodminton, ai } = clubs;
   const [ride, run, hike] = adventures;
   const adventure = (code: string, a: (typeof adventures)[number]): Line => ({
@@ -137,11 +134,11 @@ export function buildProgram(posts: { slug: string; title: string }[], notes: bo
 
   const clubVars: Vars = { club: goodminton.name, what: goodminton.what, role: goodminton.role };
   const clubLine = (code: string, extra: Vars = {}): Line => ({
-    code, run: true, vars: { ...clubVars, ...extra }, say: goodminton.text, confirm: [goodminton.confirm],
+    code, run: true, vars: { ...clubVars, ...extra }, say: goodminton.text,
   });
 
-  const recent = projects.slice(0, 6);
-  const older = projects.slice(6);
+  const recent = projects.filter((p) => p.year === '2026');
+  const older = projects.filter((p) => !recent.includes(p));
 
   const fns: Fn[] = [
     {
@@ -157,7 +154,6 @@ export function buildProgram(posts: { slug: string; title: string }[], notes: bo
           vars: { me: site.name, handle: site.handle, job: 'Full-stack developer', location: site.location },
           say: site.bio,
           image: { src: '/photos/profile.webp', alt: 'Zobair speaking into a microphone at the Cursor x MiniMax Healthcare Hackathon' },
-          confirm: ['The 40% figure comes from your old bio. Still right?'],
         },
         {
           code: '  goodminton.start()',
@@ -171,7 +167,7 @@ export function buildProgram(posts: { slug: string; title: string }[], notes: bo
           into: 'join',
           breakpoint: true,
           vars: { school: '1337', network: '42', since: 'Nov 2024' },
-          say: 'I joined 1337, the 42 network school in Morocco. No teachers and no lectures: you learn by building projects and defending them in front of other students.',
+          say: 'I joined 1337, the 42 network school in Morocco. No teachers and no lectures: you learn by building projects and defending them in front of other students. I finished the common core in two years, and I am now on an internship.',
           image: { src: '/blog/jelba-ma-healthcare-hackathon/2.webp', alt: 'Zobair in a purple hoodie, thinking in front of an iMac at 1337' },
         },
         { code: '' },
@@ -194,7 +190,6 @@ export function buildProgram(posts: { slug: string; title: string }[], notes: bo
           run: true,
           vars: { club: ai.name, what: ai.what, role: ai.role },
           say: ai.text,
-          confirm: [ai.confirm],
         },
         { ...adventure('  ride("Tangier", "Marrakech")', ride), breakpoint: true },
         adventure('  run("half marathon")', run),
@@ -244,7 +239,5 @@ export function buildProgram(posts: { slug: string; title: string }[], notes: bo
     internships(),
     ...projects.map(projectFn),
   ];
-  // Without notes the questions must not reach the browser at all, not even in the page data.
-  if (!notes) for (const f of fns) for (const l of f.lines) delete l.confirm;
   return Object.fromEntries(fns.map((f) => [f.id, f]));
 }

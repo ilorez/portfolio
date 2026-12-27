@@ -61,10 +61,9 @@ export const experience: Experience[] = [
 export const education = [
   {
     school: '1337 Coding School',
-    degree: 'Software Engineering / Full-Stack Development',
+    degree: 'Software Engineering / Full-Stack Development, common core completed',
     dates: 'Nov 2024 to Oct 2026',
-    text: 'C++, MERN stack, algorithms and web development, learned through peer projects, hackathons and open source.',
-    confirm: 'The old site says "Oct 2026, in progress", and that date has passed. What are the right end dates for 1337 and UM6P?',
+    text: 'I finished the common core of the 42 network in two years: C, C++, systems, networks, Docker and web, all through peer projects and hackathons.',
   },
   {
     school: 'UM6P',

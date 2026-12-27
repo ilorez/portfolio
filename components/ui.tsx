@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { discord, showNotes, site, socials } from '@/data/site';
+import { discord, site, socials } from '@/data/site';
 import { ThemeToggle } from './ThemeToggle';
 
 const nav = [
@@ -57,17 +57,6 @@ export function Footer() {
     </footer>
   );
 }
-
-/** A question for Zobair. Never rendered on the production site. */
-export function Confirm({ children }: { children: React.ReactNode }) {
-  if (!showNotes) return null;
-  return (
-    <p className="no-print mt-3 max-w-prose border border-dashed border-stop px-3 py-2 text-sm">
-      <strong>To confirm:</strong> {children}
-    </p>
-  );
-}
-
 
 export function ExternalLinks({ links }: { links: { title: string; url: string }[] }) {
   return (

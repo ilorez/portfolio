@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { Confirm, ExternalLinks } from '@/components/ui';
+import { ExternalLinks } from '@/components/ui';
 import { getProject, projects } from '@/data/projects';
 
 export const dynamicParams = false;
@@ -55,7 +55,6 @@ export default async function ProjectPage({ params }: Props) {
           <p className="max-w-prose">{p.about}</p>
           <List title="What I did" items={p.did} />
           <List title="What it does" items={p.features} />
-          {p.confirm?.map((q) => <Confirm key={q}>{q}</Confirm>)}
           {p.image && <Image src={p.image.src} alt={p.image.alt} width={p.image.width} height={p.image.height} sizes="(min-width: 1024px) 60vw, 100vw" className="mt-12 h-auto w-full bg-white" />}
         </div>
         <dl className="grid content-start gap-7 border-t border-rule pt-5 [&_dt]:font-bold">

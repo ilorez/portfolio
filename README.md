@@ -20,8 +20,7 @@ Next.js (App Router), TypeScript, Tailwind. No database and no CMS: the content 
 `components/debug/program.ts` turns the content into source code, `engine.ts` steps through it.
 `/debug#webserv` opens paused inside a project.
 
-The order in `data/projects.ts` is the order everywhere. `confirm` entries are open questions: they show
-locally and in previews, never in production.
+The order in `data/projects.ts` is the order everywhere.
 
 ## Write or schedule a post
 

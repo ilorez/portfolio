@@ -14,7 +14,6 @@ export interface Line {
   say?: string;
   image?: { src: string; alt: string };
   links?: { text: string; href: string }[];
-  confirm?: string[];
 }
 
 export interface Fn {
