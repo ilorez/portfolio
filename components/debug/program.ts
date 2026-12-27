@@ -139,11 +139,6 @@ export function buildProgram(posts: { slug: string; title: string }[], notes: bo
     image: a.image,
   });
 
-  const clubVars: Vars = { club: goodminton.name, what: goodminton.what, role: goodminton.role };
-  const clubLine = (code: string, extra: Vars = {}): Line => ({
-    code, run: true, vars: { ...clubVars, ...extra }, say: goodminton.text,
-  });
-
   const recent = projects.filter((p) => p.featured);
   const older = projects.filter((p) => !recent.includes(p));
 
@@ -161,12 +156,6 @@ export function buildProgram(posts: { slug: string; title: string }[], notes: bo
           vars: { me: site.name, handle: site.handle, job: 'Full-stack developer', location: site.location },
           say: site.bio,
           image: { src: '/photos/profile.webp', alt: 'Zobair speaking into a microphone at the Cursor x MiniMax Healthcare Hackathon' },
-        },
-        {
-          code: '  goodminton.start()',
-          run: true,
-          vars: { thread: 2, ...clubVars },
-          say: `${goodminton.text} Look for thread 2.`,
         },
         {
           code: '  join("1337")',
@@ -198,6 +187,12 @@ export function buildProgram(posts: { slug: string; title: string }[], notes: bo
           vars: { club: ai.name, what: ai.what, role: ai.role },
           say: ai.text,
         },
+        {
+          code: `  lead("${goodminton.name}", "${goodminton.role}")`,
+          run: true,
+          vars: { club: goodminton.name, what: goodminton.what, role: goodminton.role },
+          say: goodminton.text,
+        },
         { ...adventure('  ride("Tangier", "Marrakech")', ride), breakpoint: true },
         adventure('  run("half marathon")', run),
         adventure('  hike("80 km")', hike),
@@ -223,22 +218,6 @@ export function buildProgram(posts: { slug: string; title: string }[], notes: bo
             { text: 'Resume', href: '/resume' },
           ],
         },
-        { code: '}' },
-      ],
-    },
-    {
-      id: 'goodminton',
-      name: 'goodminton',
-      file: 'goodminton.ts',
-      lines: [
-        { code: '// thread 2, never stops' },
-        { code: 'function goodminton() {' },
-        clubLine(`  const role = "${goodminton.role}"`),
-        { code: '  while (true) {' },
-        clubLine('    gather(players)'),
-        clubLine('    warmUp()'),
-        clubLine('    play()'),
-        { code: '  }' },
         { code: '}' },
       ],
     },

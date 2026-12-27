@@ -4,7 +4,7 @@ export const clubs = {
     name: 'Goodminton',
     what: 'badminton club at UM6P',
     role: 'president',
-    text: 'I am the president of Goodminton, the badminton club at UM6P. It keeps running next to everything else I do.',
+    text: 'I am the president of Goodminton, the badminton club at UM6P.',
   },
   ai: {
     name: '1337AI',

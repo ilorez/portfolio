@@ -5,7 +5,7 @@ export const alt = `${site.name}, full-stack developer`;
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 
-const rows = ['function story() {', `  const me = "${site.name}"`, '  goodminton.start()', '  join("1337")', '  build(webserv)', '  build(ft_transcendence)'];
+const rows = ['function story() {', `  const me = "${site.name}"`, '  join("1337")', '  build(ft_transcendence)', '  build(jelba)', '  build(webserv)'];
 
 export default function OgImage() {
   return new ImageResponse(

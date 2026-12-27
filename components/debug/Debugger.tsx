@@ -7,15 +7,7 @@ import { ThemeToggle } from '@/components/ThemeToggle';
 import { Code } from './Code';
 import { breakpointKey, resume, start, step, stepInto, stepOut, type Program, type Stack, type Value, type Vars } from './engine';
 
-type Thread = 'story' | 'club';
-interface State {
-  story: Stack;
-  club: Stack;
-}
 type Command = 'step' | 'into' | 'out' | 'continue' | 'back' | 'restart';
-
-/** First line of the while loop in goodminton() (see program.ts). */
-const CLUB_LOOP_START = 4;
 
 const COMMANDS: { id: Command; label: string; key: string }[] = [
   { id: 'step', label: 'Step', key: 'n' },
@@ -26,32 +18,28 @@ const COMMANDS: { id: Command; label: string; key: string }[] = [
   { id: 'restart', label: 'Restart', key: 'r' },
 ];
 
-const initial = (program: Program): State => ({ story: start(program, 'story'), club: start(program, 'goodminton') });
-
-/** The club thread loops forever, so it jumps back instead of returning. */
-function tick(program: Program, club: Stack): Stack {
-  const next = step(program, club);
-  return next.length ? next : [{ fn: 'goodminton', line: CLUB_LOOP_START }];
+/** The stack when paused on a line: story() is always the caller. */
+function pausedAt(program: Program, fn: string, line: number): Stack {
+  const caller = program.story.lines.findIndex((l) => l.into === fn);
+  return [...(caller === -1 ? [] : [{ fn: 'story', line: caller }]), { fn, line }];
 }
 
 export function Debugger({ program }: { program: Program }) {
-  const [history, setHistory] = useState<State[]>(() => [initial(program)]);
-  const [thread, setThread] = useState<Thread>('story');
+  const [history, setHistory] = useState<Stack[]>(() => [start(program, 'story')]);
   const [selected, setSelected] = useState<number | null>(null);
   const [breakpoints, setBreakpoints] = useState<ReadonlySet<string>>(
     () => new Set(Object.values(program).flatMap((f) => f.lines.flatMap((l, i) => (l.breakpoint ? [breakpointKey(f.id, i)] : []))))
   );
   const editor = useRef<HTMLOListElement>(null);
 
-  const state = history[history.length - 1];
-  const stack = state[thread];
+  const stack = history[history.length - 1];
   const exited = stack.length === 0;
   const viewed = Math.min(selected ?? stack.length - 1, stack.length - 1);
   const frame = exited ? { fn: 'story', line: -1 } : stack[viewed];
   const fn = program[frame.fn];
   const line = fn.lines[frame.line];
 
-  const push = useCallback((change: (s: State) => State) => {
+  const push = useCallback((change: (s: Stack) => Stack) => {
     setSelected(null);
     setHistory((h) => {
       const now = h[h.length - 1];
@@ -67,23 +55,18 @@ export function Debugger({ program }: { program: Program }) {
         setHistory((h) => (h.length > 1 ? h.slice(0, -1) : h));
       } else if (id === 'restart') {
         setSelected(null);
-        setThread('story');
-        setHistory([initial(program)]);
-      } else if (thread === 'club') {
-        push((s) => ({ ...s, club: tick(program, s.club) }));
+        setHistory([start(program, 'story')]);
       } else {
-        push((s) => {
-          if (!s.story.length) return s;
-          const story =
-            id === 'step' ? step(program, s.story)
-            : id === 'into' ? stepInto(program, s.story)
-            : id === 'out' ? stepOut(program, s.story)
-            : resume(program, s.story, breakpoints);
-          return { story, club: tick(program, s.club) };
-        });
+        push((s) =>
+          !s.length ? s
+          : id === 'step' ? step(program, s)
+          : id === 'into' ? stepInto(program, s)
+          : id === 'out' ? stepOut(program, s)
+          : resume(program, s, breakpoints)
+        );
       }
     },
-    [breakpoints, program, push, thread]
+    [breakpoints, program, push]
   );
 
   useEffect(() => {
@@ -101,7 +84,7 @@ export function Debugger({ program }: { program: Program }) {
     const slug = decodeURIComponent(location.hash.slice(1));
     const caller = program.story.lines.findIndex((l) => l.into === slug);
     if (!slug || caller === -1) return;
-    push((s) => ({ ...s, story: [{ fn: 'story', line: caller }, ...start(program, slug)] }));
+    push(() => [{ fn: 'story', line: caller }, ...start(program, slug)]);
   }, [program, push]);
 
   // Keep the current line in view, scrolling the editor only and never the page.
@@ -125,19 +108,24 @@ export function Debugger({ program }: { program: Program }) {
 
   function jump(target: number) {
     if (exited || !fn.lines[target].run) return;
-    push((s) => ({ ...s, [thread]: [...s[thread].slice(0, viewed), { fn: fn.id, line: target }] }));
+    push((s) => [...s.slice(0, viewed), { fn: fn.id, line: target }]);
   }
 
   const before = useMemo(() => {
-    const old = history[history.length - 2]?.[thread];
+    const old = history[history.length - 2];
     const top = old?.[old.length - 1];
     return top ? program[top.fn].lines[top.line].vars : undefined;
-  }, [history, program, thread]);
+  }, [history, program]);
 
   const disabled = (id: Command) =>
-    id === 'back' ? history.length === 1 : id === 'restart' ? false : exited || (thread === 'club' && id !== 'step') || (id === 'into' && !line?.into) || (id === 'out' && stack.length < 2);
+    id === 'back' ? history.length === 1 : id === 'restart' ? false : exited || (id === 'into' && !line?.into) || (id === 'out' && stack.length < 2);
 
-  const clubFrame = state.club[0];
+  const pauses = Object.values(program).flatMap((f) =>
+    f.lines.flatMap((_, i) => {
+      const key = breakpointKey(f.id, i);
+      return breakpoints.has(key) ? [{ f, i, key }] : [];
+    })
+  );
 
   return (
     <div className="dbg max-lg:pb-32">
@@ -200,30 +188,28 @@ export function Debugger({ program }: { program: Program }) {
             </ol>
           )}
         </Panel>
-        <Panel title="Threads">
-          {(
-            [
-              ['story', '1 story', state.story.length ? 'paused' : 'exited'],
-              ['club', '2 goodminton', 'running'],
-            ] as const
-          ).map(([id, name, status]) => (
-            <button
-              key={id}
-              type="button"
-              aria-pressed={thread === id}
-              onClick={() => {
-                setThread(id);
-                setSelected(null);
-              }}
-              className="flex w-full cursor-pointer justify-between gap-3 px-4 py-1.5 text-left hover:underline hover:underline-offset-4 aria-pressed:font-bold"
-            >
-              <span>
-                {thread === id ? '> ' : '  '}
-                {name}
-              </span>
-              <span className="font-normal text-muted">{thread === id && id === 'club' ? 'paused' : status}</span>
-            </button>
-          ))}
+        <Panel title="Breakpoints">
+          {pauses.length ? (
+            <ul>
+              {pauses.map(({ f, i, key }) => (
+                <li key={key}>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      push(() => pausedAt(program, f.id, i));
+                      window.scrollTo(0, 0); // on phones the list is below the code
+                    }}
+                    className="flex w-full cursor-pointer items-baseline gap-2.5 px-4 py-1.5 text-left hover:underline hover:underline-offset-4"
+                  >
+                    <span aria-hidden className="size-2.5 shrink-0 rounded-full bg-stop" />
+                    <span className="min-w-0 wrap-anywhere">{f.lines[i].code.trim()}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="px-4 text-muted">None. Click left of a line number to add one.</p>
+          )}
         </Panel>
       </div>
 
@@ -278,9 +264,9 @@ export function Debugger({ program }: { program: Program }) {
           ) : (
             <div className="flex gap-6 px-4 pt-1 pb-5 max-sm:flex-col">
               <div className="min-w-0 flex-1">
-                {history.length === 1 && thread === 'story' && (
+                {history.length === 1 && (
                   <p className="mb-3 font-semibold">
-                    Paused on line {frame.line + 1}. Press Step to go line by line, Step into to open a project, Continue to run to the next red breakpoint.
+                    Paused on line {frame.line + 1}. Press Step to go line by line, Step into to open a project, Continue to run to the next red breakpoint. Or pick a breakpoint from the list to go straight there.
                   </p>
                 )}
                 <p className="max-w-prose">{line.say}</p>
@@ -304,23 +290,6 @@ export function Debugger({ program }: { program: Program }) {
         <div className="min-h-0 flex-1 lg:overflow-y-auto">
           <Panel title="Variables">{line?.vars ? <Variables vars={line.vars} before={before} /> : <p className="px-4 text-muted">Nothing in scope.</p>}</Panel>
         </div>
-        <section aria-label="Thread 2, goodminton" className="border-t border-rule pb-3">
-          <h2 className="px-4 pt-3 pb-1 text-sm text-muted">Thread 2, running on the side</h2>
-          <ol className="text-sm">
-            {program.goodminton.lines.slice(1).map((l, i) => {
-              const current = i + 1 === clubFrame.line;
-              return (
-                <li
-                  key={i}
-                  className={`px-4 whitespace-pre-wrap ${current ? 'bg-now text-now-ink' : ''}`}
-                  style={{ '--c-comment': 'var(--muted)', '--c-string': current ? 'inherit' : 'var(--string)' } as React.CSSProperties}
-                >
-                  <Code>{l.code}</Code>
-                </li>
-              );
-            })}
-          </ol>
-        </section>
       </div>
     </div>
   );
