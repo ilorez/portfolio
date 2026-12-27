@@ -42,31 +42,36 @@ function projectVars(p: Project): Vars {
   };
 }
 
+type Job = { call: string; text: string; say?: string };
+
 function projectFn(p: Project): Fn {
   const lang = LANG[p.slug] ?? 'ts';
   const x = syntax[lang];
   const name = fnName(p);
-  const jobs = [
+  const jobs: Job[] = [
     ...(p.did ?? []).map((text) => ({ call: 'did', text })),
+    ...(p.process ?? []).map(({ title, text }) => ({ call: 'design', text: title, say: text })),
     ...(p.features ?? []).map((text) => ({ call: 'feature', text })),
   ];
   const vars = projectVars(p);
-  const base = { say: p.about, image: p.image && { src: p.image.src, alt: p.image.alt } };
+  const base = { say: p.problem ?? p.about, image: p.image && { src: p.image.src, alt: p.image.alt }, confirm: p.confirm };
   const lines: Line[] = [
     { code: `${x.comment} ${p.summary}` },
     { code: x.open(name) },
     { code: '  ' + x.set('role', str(p.role)), run: true, vars, ...base },
-    ...jobs.map(({ call, text }, i) => ({
+    ...jobs.map(({ call, text, say }, i) => ({
       code: `  ${x.call(call, str(text))}`,
       run: true,
       vars: { ...vars, progress: `${i + 1} of ${jobs.length}` },
       ...base,
+      ...(say && { say }),
     })),
     {
       code: `  ${x.ret}`,
       run: true,
       vars: { ...vars, ...(jobs.length && { progress: 'done' }) },
       ...base,
+      ...(p.outcome && { say: p.outcome }),
       links: [{ text: 'Open this project as a page', href: `/projects/${p.slug}` }],
     },
     ...(x.close ? [{ code: x.close }] : []),
@@ -80,7 +85,8 @@ const buildLine = (p: Project): Line => ({
   into: p.slug,
   breakpoint: true,
   vars: projectVars(p),
-  say: p.summary,
+  say: p.card ?? p.summary,
+  confirm: p.confirm,
   image: p.image && { src: p.image.src, alt: p.image.alt },
 });
 
@@ -121,7 +127,8 @@ function internships(): Fn {
   };
 }
 
-export function buildProgram(posts: { slug: string; title: string }[]): Program {
+/** Without `notes`, open questions are removed here, so they never reach the page data. */
+export function buildProgram(posts: { slug: string; title: string }[], notes: boolean): Program {
   const { goodminton, ai } = clubs;
   const [ride, run, hike] = adventures;
   const adventure = (code: string, a: (typeof adventures)[number]): Line => ({
@@ -137,7 +144,7 @@ export function buildProgram(posts: { slug: string; title: string }[]): Program 
     code, run: true, vars: { ...clubVars, ...extra }, say: goodminton.text,
   });
 
-  const recent = projects.filter((p) => p.year === '2026');
+  const recent = projects.filter((p) => p.featured);
   const older = projects.filter((p) => !recent.includes(p));
 
   const fns: Fn[] = [
@@ -239,5 +246,6 @@ export function buildProgram(posts: { slug: string; title: string }[]): Program 
     internships(),
     ...projects.map(projectFn),
   ];
+  if (!notes) for (const f of fns) for (const l of f.lines) delete l.confirm;
   return Object.fromEntries(fns.map((f) => [f.id, f]));
 }

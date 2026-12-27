@@ -4,6 +4,9 @@ export const site = {
   name: 'Zobair Najdaoui',
   email: 'zobirnajdaoui@gmail.com',
   location: 'Marrakech, Morocco',
+  /** Short version, for the front page. */
+  intro:
+    'Full-stack developer in Morocco. I finished the common core of 1337, the 42 network school, and I am now on an internship. I am also the president of Goodminton, the badminton club at UM6P.',
   bio: "Full-stack developer with over 3 years of experience in creating impactful web solutions. Skilled in MERN stack, TypeScript/JavaScript, Python, and PHP. Finished the 1337 common core in two years and now on an internship. Focuses on building user-friendly applications and is dedicated to continuous learning.",
   cv: 'https://drive.google.com/file/d/1gw9zmTMhIsf5XD0FwyxCb9eHSDMlcTd-/view?usp=drive_link',
 };
@@ -49,3 +52,6 @@ export const languages = [
   ['Tamazight', '10%'],
   ['German', '10%'],
 ];
+
+/** Open questions show in dev and preview, never on the production site. */
+export const showNotes = process.env.VERCEL_ENV !== 'production';

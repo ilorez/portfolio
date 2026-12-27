@@ -14,6 +14,8 @@ export interface Line {
   say?: string;
   image?: { src: string; alt: string };
   links?: { text: string; href: string }[];
+  /** Open questions, removed from production builds. */
+  confirm?: string[];
 }
 
 export interface Fn {

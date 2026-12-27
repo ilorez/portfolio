@@ -13,14 +13,20 @@ Next.js (App Router), TypeScript, Tailwind. No database and no CMS: the content 
 | --- | --- |
 | `data/` | bio, projects, experience, clubs, skills |
 | `content/blog/` | posts |
+| `/` (`app/page.tsx`) | simple version, the default: profile, lead projects, latest posts |
 | `/debug` (`app/debug`, `components/debug`) | debugger mode: a story you step through |
-| `/` (`app/page.tsx`) | reserved for the simple version, redirects to `/debug` for now |
 | `/projects`, `/blog`, `/resume`, `/contact` (`app/(pages)`) | pages both versions link to |
 
 `components/debug/program.ts` turns the content into source code, `engine.ts` steps through it.
 `/debug#webserv` opens paused inside a project.
 
-The order in `data/projects.ts` is the order everywhere.
+`ModeSwitch` links the two versions.
+
+The order in `data/projects.ts` is the order everywhere. Projects with `featured: true` lead the front page:
+`card` is the 2 or 3 line summary, `problem`, `did`, `outcome` and `process` fill the project page.
+
+`confirm` fields are open questions. They show in dev and in Vercel previews, and are left out when
+`VERCEL_ENV=production`. They are still readable in this public repo.
 
 ## Write or schedule a post
 

@@ -1,9 +1,9 @@
 import type { Metadata } from 'next';
-import { Red_Hat_Mono } from 'next/font/google';
+import { Red_Hat_Text } from 'next/font/google';
 import { site } from '@/data/site';
 import './globals.css';
 
-const code = Red_Hat_Mono({ subsets: ['latin', 'latin-ext'], variable: '--font-code' });
+const text = Red_Hat_Text({ subsets: ['latin'], variable: '--font-text' });
 
 const description = `${site.name} (${site.handle}), full-stack developer and 1337 student in Morocco. Projects, blog and resume.`;
 
@@ -21,11 +21,11 @@ const themeScript = `document.documentElement.dataset.theme=(()=>{try{return loc
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={code.variable} suppressHydrationWarning>
+    <html lang="en" className={text.variable} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
-      <body className="font-mono leading-relaxed antialiased">{children}</body>
+      <body className="font-sans leading-relaxed antialiased">{children}</body>
     </html>
   );
 }

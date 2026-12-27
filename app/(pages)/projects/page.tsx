@@ -1,27 +1,31 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { ProjectCard } from '@/components/ProjectCard';
 import { projects } from '@/data/projects';
 
 export const metadata: Metadata = { title: 'Projects', description: 'My projects, strongest first.', alternates: { canonical: '/projects' } };
 
 export default function Projects() {
   return (
-    <div className="wrap py-12 md:py-16">
+    <div className="wrap max-w-3xl py-12 md:py-16">
       <h1 className="display text-3xl md:text-4xl">Projects</h1>
-      <p className="mt-3 text-muted">Strongest first.</p>
-      <ul className="mt-8 border-t border-rule">
-        {projects.map((p) => (
-          <li key={p.slug} className="grid gap-x-8 gap-y-1 border-b border-rule py-5 md:grid-cols-[1fr_2fr]">
-            <Link href={`/projects/${p.slug}`} className="textlink justify-self-start text-xl font-bold">
+      <ul className="mt-8">
+        {projects.filter((p) => p.featured).map((p) => (
+          <ProjectCard key={p.slug} project={p} as="h2" />
+        ))}
+      </ul>
+      <h2 className="display mt-10 text-xl">Earlier work</h2>
+      <ul className="mt-4">
+        {projects.filter((p) => !p.featured).map((p) => (
+          <li key={p.slug} className="border-t border-rule py-4">
+            <Link href={`/projects/${p.slug}`} className="textlink font-bold">
               {p.title}
             </Link>
-            <div>
-              <p className="max-w-prose">{p.summary}</p>
-              <p className="mt-1 text-muted">
-                {p.role}
-                {p.year && `, ${p.year}`}
-              </p>
-            </div>
+            <span className="text-muted">
+              , {p.role}
+              {p.year && `, ${p.year}`}
+            </span>
+            <p className="mt-1">{p.summary}</p>
           </li>
         ))}
       </ul>

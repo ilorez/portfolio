@@ -2,12 +2,22 @@ export interface Project {
   slug: string;
   title: string;
   year?: string;
-  /** One line for lists. */
+  /** Lead project. The others are listed as earlier work. */
+  featured?: true;
+  /** One line for lists and the debugger. */
   summary: string;
+  /** Lead projects: 2 or 3 lines with the problem, what I decided, and the outcome. */
+  card?: string;
   /** What I personally did, short. */
   role: string;
-  about: string;
+  about?: string;
+  /** Lead projects: why it mattered. */
+  problem?: string;
+  /** My decisions and why, not a list of features. */
   did?: string[];
+  outcome?: string;
+  /** Architecture and tradeoffs, for the project page only. */
+  process?: { title: string; text: string }[];
   features?: string[];
   stack: string[];
   repo?: string;
@@ -17,33 +27,12 @@ export interface Project {
   post?: { slug: string; title: string };
   /** Function name in the debugger, when the title is not a good one. */
   fn?: string;
+  /** Open questions for Zobair. Never shown in production. */
+  confirm?: string[];
 }
 
 /** Strongest first. Both versions of the site follow this order. */
 export const projects: Project[] = [
-  {
-    slug: 'webserv',
-    title: 'webserv',
-    year: '2026',
-    summary: 'An HTTP/1.0 server in C++98, written from raw sockets up. One thread, one epoll loop.',
-    role: 'I/O multiplexing',
-    about:
-      'A web server with no networking library and no framework. It takes raw bytes from a TCP socket, parses the request, routes it through an Nginx-style config file, runs CGI scripts when needed and sends the response back.',
-    did: [
-      'Built the non-blocking I/O multiplexing with epoll, so a single thread serves every client.',
-      'Wired CGI pipes into the same event loop, so a slow script never blocks other clients.',
-    ],
-    features: [
-      'Virtual hosting: several named servers on one port, chosen by the Host header',
-      'GET, POST and DELETE, with file uploads and directory listing',
-      'Asynchronous CGI through fork, execve and two non-blocking pipes',
-      'Cookie-based sessions held in memory',
-      'Nginx-style configuration and custom error pages',
-    ],
-    stack: ['C++98', 'epoll', 'TCP sockets', 'CGI', 'Linux'],
-    repo: 'https://github.com/ilorez/webserv',
-    team: [{ name: 'aezghari' }, { name: 'mohalaou' }],
-  },
   {
     slug: 'ft-transcendence',
     title: 'UM6P Rackets (ft_transcendence)',
@@ -51,14 +40,24 @@ export const projects: Project[] = [
     year: '2026',
     summary: 'One platform for the racket-sport clubs of UM6P: join a club, book training, play ranked matches.',
     role: 'Club backend, sessions, admin and infrastructure',
-    about:
-      'UM6P Rackets is our ft_transcendence, the project that closes the 42 common core. It lets the tennis, padel, badminton, squash and table tennis clubs of UM6P run in one place. Behind nginx, a gateway and three NestJS services talk through RabbitMQ, and each service has its own PostgreSQL schema. We were four; I was also project manager.',
+    featured: true,
+    card: "UM6P's racket clubs train every week with limited spots, and plans change. I designed the club backend so a new plan never rewrites past sessions and two players never get the same last spot. It was our last project of the 42 common core.",
+    problem: 'Racket clubs train every week at fixed times, with a limited number of spots. Members need to see the week and book. Leaders need to set the schedule once and still change a single day, without losing the history.',
+    outcome: 'Members of five sports can join a club, book training, play refereed matches and climb a leaderboard. It was our ft_transcendence, the last project of the 42 common core: we claimed 24 points of modules where 14 are required.',
+    process: [
+      { title: 'Architecture', text: 'nginx is the only public door. It sends pages to Next.js and API calls to a gateway, which reaches the auth, club and notification services through RabbitMQ. Each service has its own PostgreSQL schema and its own database role.' },
+      { title: "Services that cannot read each other's tables", text: 'One part can change without breaking the others. The price: the name of a member comes from another service by message, and every service error has to be mapped back to the right HTTP code.' },
+      { title: 'Sessions created on demand', text: "Next week's sessions are created when someone first opens that week, with no scheduled job to run. A unique constraint keeps it safe when two people open it together. The cost: reading a week can write rows, and a week nobody opens stays empty." },
+      { title: 'Time', text: 'All week and day math uses one time zone, and sessions are stored as exact instants. When Morocco moved to UTC+0 in September 2026, the change was one constant. The price: that constant has to be changed by hand.' },
+    ],
+    confirm: ['Do real clubs use it today, and what was the final grade? Either one would be the best outcome line.'],
     did: [
-      'Built the club backend: clubs, roles, join requests, matches, announcements and documents.',
-      'Built the training sessions: a weekly plan, real sessions per date, and a row lock so two players never get the same last spot.',
-      'Built the admin area, frontend and backend, with charts of how the platform is used.',
-      'Designed the permissions for admins, coaches, leaders and members, checked on the server for every request.',
-      'Built the infrastructure with Abdellah Nsila: Docker, nginx, RabbitMQ, the database, and one make command to start it all.',
+      'Separated the weekly plan from the real session of each date, so changing the plan never rewrites past bookings.',
+      'Locked the session row while a booking is saved, so two players who click together never both get the last spot.',
+      'Checked the rights of admins, coaches, leaders and members on the server for every request, not only in the interface.',
+      'Gave admins one place to manage clubs and members, with charts of sign-ups, matches and attendance.',
+      'Shared the infrastructure with Abdellah Nsila: only nginx is public, and one command starts everything.',
+      'Planned the stages and deadlines as project manager of a team of four.',
     ],
     features: [
       'Ranked matches with a referee, and a leaderboard per club',
@@ -75,18 +74,59 @@ export const projects: Project[] = [
     ],
   },
   {
+    slug: 'webserv',
+    title: 'webserv',
+    year: '2026',
+    summary: 'An HTTP/1.0 server in C++98, written from raw sockets up. One thread, one epoll loop.',
+    role: 'I/O multiplexing',
+    featured: true,
+    card: 'Frameworks hide how a server copes with many clients at once. I designed the event loop: one thread, epoll, and scripts that never block other visitors. It now serves the static site inside my Inception project.',
+    problem: 'A web server has to serve many clients at once, and a slow one must never hold up the rest. Frameworks hide how that works. We started from raw sockets instead: C++98, the Linux API and nothing else.',
+    outcome: 'It handles uploads, downloads, CGI scripts and several sites on one port. It also has a real job: it serves the static site inside my Inception project.',
+    process: [
+      { title: 'Architecture', text: 'Every socket and every CGI pipe is registered in one epoll instance. Each client moves through a few states, from reading headers to done, and each event carries a pointer to its client, so there is nothing to look up.' },
+      { title: 'One thread, no locks', text: 'One thread means no shared state to protect. The price is that a single blocking call would stop everyone, so sockets and pipes are non-blocking and scripts run in a child process.' },
+      { title: 'HTTP/1.0, one request per connection', text: 'Closing after each response costs a new connection every time. It also removes a whole class of bugs around reusing connections, which was the better deal for this scope.' },
+    ],
+    confirm: ['Did you measure it under load? A real siege result would make the outcome stronger.'],
+    did: [
+      'Ran every client from one epoll loop in one thread, so there are no locks and no race conditions between clients.',
+      'Put the CGI pipes in the same loop, so a slow script is one more event and never a wait.',
+      'Closed any client that stays silent for 10 seconds, so dead connections cannot pile up.',
+      'Hunted down a use-after-free in the switch from client to CGI, and a file descriptor leak in responses.',
+    ],
+    features: [
+      'Virtual hosting: several named servers on one port, chosen by the Host header',
+      'GET, POST and DELETE, with file uploads and directory listing',
+      'Asynchronous CGI through fork, execve and two non-blocking pipes',
+      'Cookie-based sessions held in memory',
+      'Nginx-style configuration and custom error pages',
+    ],
+    stack: ['C++98', 'epoll', 'TCP sockets', 'CGI', 'Linux'],
+    repo: 'https://github.com/ilorez/webserv',
+    team: [{ name: 'aezghari' }, { name: 'mohalaou' }],
+  },
+  {
     slug: 'inception',
     title: 'Inception',
     year: '2026',
     summary: 'A small self-hosted infrastructure where every container is built by hand from bare Debian.',
-    role: 'Everything, solo project',
-    about:
-      'A complete web infrastructure in Docker Compose, running inside a virtual machine. NGINX with TLS is the only way in. Behind it, WordPress and MariaDB talk over a private network. Every image starts from plain Debian, with no ready-made images.',
+    role: 'Solo project',
+    featured: true,
+    card: 'Ready-made Docker images hide what a service needs to run. I wrote every container from bare Debian and put one TLS entrance in front of a closed network. Eight services start with one command, and I wrote the guide.',
+    problem: 'Ready-made Docker images work until something breaks, and then nobody knows what is inside. This project takes them away: every service has to start from plain Debian.',
+    outcome: 'Eight services start with one command. I turned what I learned into a step-by-step guide for other 42 students.',
+    process: [
+      { title: 'Architecture', text: 'NGINX ends TLS and is the only entrance for web traffic. It passes PHP to WordPress, which talks to MariaDB and Redis. Adminer, Uptime Kuma and the static site sit behind the same entrance.' },
+      { title: 'Two networks', text: 'The internal network has no route outside. FTP needs public ports of its own, so it stays off that network and shares only the volume with the website files.' },
+      { title: 'Bare Debian over official images', text: 'Builds are slower and images are bigger. In return, every package and every line of startup is one I chose and can explain.' },
+    ],
+    confirm: ['The repo link is still left out. Add `repo` here when it is ready to be public.'],
     did: [
-      'Wrote every Dockerfile and startup script by hand.',
-      'Split the networks so the database and cache stay out of reach from outside.',
-      'Added five extra services: Redis, FTP, Adminer, Uptime Kuma and a static site.',
-      'Served that static site with a custom C++ web server.',
+      'Wrote each Dockerfile and startup script by hand, so I know why every service starts and what it waits for.',
+      'Kept the database, the cache and the admin tools on an internal network with no route outside.',
+      'Made FTP wait until WordPress is healthy, so it never opens on an empty site.',
+      'Compiled my own C++ web server, webserv, in a container to serve the static site.',
     ],
     stack: ['Docker', 'Docker Compose', 'NGINX', 'MariaDB', 'WordPress', 'PHP-FPM', 'Redis', 'Bash', 'Linux'],
     image: { src: '/blog/inception-the-complete-guide/1.webp', alt: 'Diagram of the Inception infrastructure: NGINX, WordPress and MariaDB in one Docker network with two volumes', width: 891, height: 739 },
@@ -96,16 +136,23 @@ export const projects: Project[] = [
     slug: 'jelba-vaccine-reminder-platform',
     title: 'Jelba.ma',
     year: '2026',
-    summary: "Calls Moroccan parents, in Arabic, when their child's next vaccine is due. Built in 3 days.",
+    summary: "Reminds Moroccan parents of their child's next vaccine with a phone call in Arabic. Made in 3 days.",
     role: 'Full-stack and AI integration',
-    about:
-      "Jelba.ma is a full-stack web application built in 3 days during the Cursor x MiniMax x Healthcare Hackathon. It helps Moroccan parents track their children's vaccination schedules with automated AI voice reminders in Arabic, French, and English. Health officials get an admin dashboard to monitor regional vaccination coverage across Morocco.",
+    featured: true,
+    card: "Paper vaccination records get lost, and reminders rarely come in the parents' language. In a 3-day hackathon I linked an LLM, an Arabic voice and phone calls. The demo made real calls, and the site is still online.",
+    problem: "In Morocco, many families keep vaccination records on paper. Papers get lost, reminders are irregular, and digital tools are often not in the parents' language.",
+    outcome: 'After three days, the demo made real phone calls in Arabic. The site is still online, with a parent portal in Arabic, French and English.',
+    process: [
+      { title: 'Architecture', text: 'A React app talks to a FastAPI backend. The reminder service finds the vaccines that are due, asks the LLM for a short text, turns it into a voice file, and Twilio plays it during the call.' },
+      { title: 'A fallback for the AI', text: 'A vaccine reminder cannot depend on an LLM being up. If MiniMax fails, a fixed text in the same language is used and the call still goes out.' },
+      { title: 'What we left out', text: 'Three days forced choices. Reminders start by request, not on a daily schedule. The Twilio trial only calls verified numbers, and the regional map runs on demo data. Those three come first before real use.' },
+    ],
+    confirm: ['Did the team win or place at the hackathon?'],
     did: [
-      'Used an LLM API (MiniMax) and ElevenLabs to produce natural Arabic voice reminders.',
-      'Connected Twilio for automated phone calls and SMS notifications.',
-      'Built the full-stack application with React 19, TypeScript, FastAPI and PostgreSQL.',
-      'Created the admin dashboard with an interactive Morocco map and regional analytics.',
-      'Deployed the frontend on Vercel and the backend on Render.',
+      'Chose phone calls and SMS with the team, because a call also reaches parents who do not use apps.',
+      'Let MiniMax write each reminder and ElevenLabs speak it, with fixed texts ready if the LLM fails.',
+      'Connected Twilio so that a normal phone call plays the generated voice.',
+      'Gave health officials a map of Morocco with coverage by region, so they can see where it is low.',
     ],
     features: [
       'Multi-lingual support with Arabic RTL, French, and English',

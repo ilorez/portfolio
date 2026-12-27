@@ -58,6 +58,10 @@ export const experience: Experience[] = [
   },
 ];
 
+/** Open questions for Zobair, shown on the resume outside production. */
+export const experienceConfirm = 'Where is your current internship, since when, and may the site name it?';
+export const educationConfirm = 'The old site said "Oct 2026, in progress" for 1337 and UM6P. Are these end dates right?';
+
 export const education = [
   {
     school: '1337 Coding School',

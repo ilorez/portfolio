@@ -38,14 +38,16 @@
   --color-now-ink: var(--now-ink);
   --color-stop: var(--stop);
   --color-string: var(--string);
-  --font-mono: var(--font-code), ui-monospace, Menlo, Consolas, monospace;
+  --font-sans: var(--font-text), system-ui, sans-serif;
+  /* The debugger loads its own font. Other pages use the system one for code. */
+  --font-mono: var(--font-code, ui-monospace), Menlo, Consolas, monospace;
 }
 
 @layer base {
   html { -webkit-text-size-adjust: 100%; }
   body { background: var(--bg); color: var(--ink); }
   :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
-  ::selection { background: var(--now); color: var(--now-ink); }
+  ::selection { background: var(--ink); color: var(--bg); }
   h1, h2, h3 { text-wrap: balance; }
 }
 
@@ -93,6 +95,7 @@
     grid-template: auto minmax(0, 1fr) / minmax(13rem, 17rem) minmax(0, 1fr) minmax(18rem, 25rem);
   }
 }
+.dbg code { font-family: inherit; }
 .src { counter-reset: line; }
 .src li { display: grid; grid-template-columns: 1.6rem 2.4rem minmax(0, 1fr); }
 .src code { white-space: pre-wrap; overflow-wrap: anywhere; padding: 0 0.75rem 0 calc(0.5rem + var(--indent) * 1ch + 2ch); text-indent: -2ch; }

@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ModeSwitch } from '@/components/ModeSwitch';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { Code } from './Code';
 import { breakpointKey, resume, start, step, stepInto, stepOut, type Program, type Stack, type Value, type Vars } from './engine';
@@ -143,9 +144,7 @@ export function Debugger({ program }: { program: Program }) {
       <h1 className="sr-only">Zobair Najdaoui, full-stack developer: debug mode</h1>
 
       <header className="flex flex-wrap items-center justify-between gap-x-8 gap-y-2 border-b border-rule px-4 py-2 lg:col-span-3">
-        <Link href="/" className="font-bold hover:underline hover:underline-offset-4">
-          ilorez
-        </Link>
+        <ModeSwitch current="debug" />
         <div
           role="toolbar"
           aria-label="Debugger"
@@ -286,6 +285,11 @@ export function Debugger({ program }: { program: Program }) {
                 )}
                 <p className="max-w-prose">{line.say}</p>
                 {line.links && <LinkRow links={line.links} />}
+                {line.confirm?.map((q) => (
+                  <p key={q} className="mt-3 max-w-prose border border-dashed border-stop px-3 py-2 text-sm">
+                    <strong>Please confirm:</strong> {q}
+                  </p>
+                ))}
               </div>
               {line.image && (
                 // eslint-disable-next-line @next/next/no-img-element -- small local webp, swapped on every step

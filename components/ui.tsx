@@ -1,5 +1,6 @@
 import Link from 'next/link';
-import { discord, site, socials } from '@/data/site';
+import { discord, showNotes, site, socials } from '@/data/site';
+import { ModeSwitch } from './ModeSwitch';
 import { ThemeToggle } from './ThemeToggle';
 
 const nav = [
@@ -7,7 +8,6 @@ const nav = [
   ['Blog', '/blog'],
   ['Resume', '/resume'],
   ['Contact', '/contact'],
-  ['Debug mode', '/debug'],
 ];
 
 /** Header and footer of the pages both versions share. */
@@ -18,13 +18,14 @@ export function Header() {
         <Link href="/" className="py-2 font-bold hover:underline hover:underline-offset-4">
           {site.handle}
         </Link>
-        <nav aria-label="Main" className="flex flex-wrap gap-x-5 max-sm:gap-x-4 max-sm:text-sm">
+        <nav aria-label="Main" className="flex flex-wrap items-center gap-x-5 max-sm:gap-x-4 max-sm:text-sm">
           {nav.map(([label, href]) => (
             <Link key={href} href={href} className="py-2 hover:underline hover:underline-offset-4">
               {label}
             </Link>
           ))}
           <ThemeToggle />
+          <ModeSwitch current="simple" />
         </nav>
       </div>
     </header>
@@ -69,5 +70,15 @@ export function ExternalLinks({ links }: { links: { title: string; url: string }
         </li>
       ))}
     </ul>
+  );
+}
+
+/** An open question for Zobair. Shown in dev and preview only. */
+export function Confirm({ children }: { children: React.ReactNode }) {
+  if (!showNotes) return null;
+  return (
+    <p className="no-print mt-3 max-w-prose border border-dashed border-stop px-3 py-2 text-sm">
+      <strong>Please confirm:</strong> {children}
+    </p>
   );
 }

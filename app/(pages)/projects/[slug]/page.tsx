@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ExternalLinks } from '@/components/ui';
+import { Confirm, ExternalLinks } from '@/components/ui';
 import { getProject, projects } from '@/data/projects';
 
 export const dynamicParams = false;
@@ -32,6 +32,16 @@ function List({ title, items }: { title: string; items?: string[] }) {
   );
 }
 
+function Text({ title, children }: { title: string; children?: string }) {
+  if (!children) return null;
+  return (
+    <section className="mt-12 first:mt-0">
+      <h2 className="display text-xl">{title}</h2>
+      <p className="mt-3 max-w-prose">{children}</p>
+    </section>
+  );
+}
+
 export default async function ProjectPage({ params }: Props) {
   const { slug } = await params;
   const p = getProject(slug);
@@ -52,8 +62,22 @@ export default async function ProjectPage({ params }: Props) {
       </header>
       <div className="wrap grid gap-x-16 gap-y-10 py-10 lg:grid-cols-[1.7fr_1fr]">
         <div>
-          <p className="max-w-prose">{p.about}</p>
+          {p.about && <p className="max-w-prose">{p.about}</p>}
+          <Text title="The problem">{p.problem}</Text>
           <List title="What I did" items={p.did} />
+          <Text title="The outcome">{p.outcome}</Text>
+          {p.confirm?.map((q) => <Confirm key={q}>{q}</Confirm>)}
+          {p.process && (
+            <section className="mt-12">
+              <h2 className="display text-xl">Architecture and tradeoffs</h2>
+              {p.process.map((x) => (
+                <div key={x.title} className="mt-5 max-w-prose">
+                  <h3 className="font-bold">{x.title}</h3>
+                  <p className="mt-1">{x.text}</p>
+                </div>
+              ))}
+            </section>
+          )}
           <List title="What it does" items={p.features} />
           {p.image && <Image src={p.image.src} alt={p.image.alt} width={p.image.width} height={p.image.height} sizes="(min-width: 1024px) 60vw, 100vw" className="mt-12 h-auto w-full bg-white" />}
         </div>
