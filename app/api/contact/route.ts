@@ -1,83 +1,43 @@
-import { NextResponse } from 'next/server';
 import nodemailer from 'nodemailer';
 
-export type ContactBody = {
-  name: string;
-  email: string;
-  subject?: string;
-  message: string;
-};
-
-function getTransporter() {
-  const host = process.env.SMTP_HOST;
-  const port = Number(process.env.SMTP_PORT) || 587;
-  const user = process.env.SMTP_USER;
-  const pass = process.env.SMTP_PASS;
-  const secure = process.env.SMTP_SECURE === 'true';
-
-  if (!host || !user || !pass) {
-    return null;
-  }
-
-  return nodemailer.createTransport({
-    host,
-    port,
-    secure,
-    auth: { user, pass },
-  });
-}
+const clean = (value: unknown, max: number) => (typeof value === 'string' ? value.trim().slice(0, max) : '');
 
 export async function POST(request: Request) {
+  const body = await request.json().catch(() => null);
+  if (!body || typeof body !== 'object') return Response.json({ error: 'Invalid request.' }, { status: 400 });
+  if (body.website) return Response.json({ success: true }); // honeypot
+
+  const name = clean(body.name, 100);
+  const email = clean(body.email, 200);
+  const subject = clean(body.subject, 150) || 'Message from portfolio';
+  const message = clean(body.message, 5000);
+  if (!name || !message || !/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(email)) {
+    return Response.json({ error: 'Name, a valid email, and a message are required.' }, { status: 400 });
+  }
+
+  const { CONTACT_TO_EMAIL, SMTP_HOST, SMTP_PORT, SMTP_SECURE, SMTP_USER, SMTP_PASS, SMTP_FROM } = process.env;
+  if (!CONTACT_TO_EMAIL || !SMTP_HOST || !SMTP_USER || !SMTP_PASS) {
+    return Response.json({ error: 'The contact form is not configured.' }, { status: 503 });
+  }
+
   try {
-    const body = (await request.json()) as ContactBody;
-    const { name, email, subject, message } = body;
-
-    if (!name?.trim() || !email?.trim() || !message?.trim()) {
-      return NextResponse.json(
-        { error: 'Name, email, and message are required.' },
-        { status: 400 }
-      );
-    }
-
-    const toEmail = process.env.CONTACT_TO_EMAIL;
-    if (!toEmail) {
-      return NextResponse.json(
-        { error: 'Contact form is not configured (CONTACT_TO_EMAIL).' },
-        { status: 503 }
-      );
-    }
-
-    const transporter = getTransporter();
-    if (!transporter) {
-      return NextResponse.json(
-        { error: 'Contact form is not configured (SMTP settings).' },
-        { status: 503 }
-      );
-    }
-
-    const subjectLine = subject?.trim() || 'Message from portfolio';
-    const text = [
-      message.trim(),
-      '',
-      '---',
-      `From: ${name.trim()}`,
-      `Reply-To: ${email.trim()}`,
-    ].join('\n');
-
-    await transporter.sendMail({
-      from: process.env.SMTP_FROM || process.env.SMTP_USER,
-      to: toEmail,
-      replyTo: email.trim(),
-      subject: subjectLine,
-      text,
-    });
-
-    return NextResponse.json({ success: true });
+    await nodemailer
+      .createTransport({
+        host: SMTP_HOST,
+        port: Number(SMTP_PORT) || 587,
+        secure: SMTP_SECURE === 'true',
+        auth: { user: SMTP_USER, pass: SMTP_PASS },
+      })
+      .sendMail({
+        from: SMTP_FROM || SMTP_USER,
+        to: CONTACT_TO_EMAIL,
+        replyTo: email,
+        subject,
+        text: `${message}\n\n---\nFrom: ${name}\nReply-To: ${email}`,
+      });
+    return Response.json({ success: true });
   } catch (err) {
     console.error('Contact form error:', err);
-    return NextResponse.json(
-      { error: 'Failed to send message. Please try again later.' },
-      { status: 500 }
-    );
+    return Response.json({ error: 'Failed to send message.' }, { status: 500 });
   }
 }

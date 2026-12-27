@@ -1,36 +1,41 @@
-# Portfolio
+# ilorez.dev
 
-A [Next.js](https://nextjs.org/) portfolio with Tailwind CSS, theme toggle, and responsive navbar.
+Next.js (App Router), TypeScript, Tailwind. No database and no CMS: the content is files in this repo.
 
-**Package manager: Bun only.** Do not use npm, yarn, or pnpm.
+    npm install
+    npm run dev        # also shows scheduled posts, marked as such
+    npm run build && npm start
+    npm test           # debugger engine
 
-## Setup
+## Two versions, one set of content
 
-Install dependencies with Bun:
+| Path | What |
+| --- | --- |
+| `data/` | bio, projects, experience, clubs, skills |
+| `content/blog/` | posts |
+| `/debug` (`app/debug`, `components/debug`) | debugger mode: a story you step through |
+| `/` (`app/page.tsx`) | reserved for the simple version, redirects to `/debug` for now |
+| `/projects`, `/blog`, `/resume`, `/contact` (`app/(pages)`) | pages both versions link to |
 
-```bash
-bun install
-```
+`components/debug/program.ts` turns the content into source code, `engine.ts` steps through it.
+`/debug#webserv` opens paused inside a project.
 
-## Scripts
+The order in `data/projects.ts` is the order everywhere. `confirm` entries are open questions: they show
+locally and in previews, never in production.
 
-| Script   | Command       | Description                    |
-|----------|---------------|--------------------------------|
-| dev      | `bun run dev` | Start the development server   |
-| build    | `bun run build` | Build for production        |
-| start    | `bun run start` | Start production server      |
-| lint     | `bun run lint`  | Run ESLint                   |
-| clean    | `bun run clean` | Remove `.next` cache (fixes webpack cache errors) |
+## Write or schedule a post
 
-## Getting Started
+    npm run new-post -- "My title" 2027-01-10T09:00
 
-1. Install dependencies: `bun install`
-2. Run the dev server: `bun run dev`
-3. Open [http://localhost:3000](http://localhost:3000)
+This creates `content/blog/my-title.mdx`. Commit and push it any time: the post stays hidden from the site,
+RSS and sitemap until `publishAt`, then appears within about 5 minutes of the next visit, with no new deploy.
+Times without an offset such as `+01:00` are read as UTC.
 
-If you see webpack cache errors (e.g. `ENOENT` on `.next/cache/...`), run `bun run clean` then `bun run dev` again.
+Front matter: `title`, `publishAt` (required), `excerpt`, `category`, `tags`, `cover`, `gallery`, `links`,
+`math: true` for `$formulas$`. Images go in `public/blog/<slug>/`.
 
-## Learn More
+This repo is public, so a scheduled post can be read on GitHub before its date.
 
-- [Next.js Documentation](https://nextjs.org/docs)
-- [Bun](https://bun.sh/)
+## Contact form
+
+Set the variables from `.env.example`. They have the same names as on the old site.
