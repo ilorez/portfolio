@@ -6,8 +6,8 @@ import type { Fn, Line, Program, Vars } from './engine';
 
 /** Writes the shared content as source code. All facts come from data/ and content/. */
 
-type Lang = 'ts' | 'cpp' | 'sh';
-const LANG: Record<string, Lang> = { webserv: 'cpp', inception: 'sh' };
+type Lang = 'ts' | 'cpp' | 'c' | 'sh';
+const LANG: Record<string, Lang> = { webserv: 'cpp', inception: 'sh', minishell: 'c', cub3d: 'c' };
 
 const syntax: Record<Lang, {
   open: (name: string) => string;
@@ -19,6 +19,7 @@ const syntax: Record<Lang, {
 }> = {
   ts: { open: (n) => `function ${n}() {`, set: (n, v) => `const ${n} = ${v}`, call: (n, v) => `${n}(${v})`, comment: '//', ret: 'return shipped', close: '}' },
   cpp: { open: (n) => `int ${n}() {`, set: (n, v) => `std::string ${n} = ${v};`, call: (n, v) => `${n}(${v});`, comment: '//', ret: 'return 0;', close: '}' },
+  c: { open: (n) => `int ${n}(void) {`, set: (n, v) => `char *${n} = ${v};`, call: (n, v) => `${n}(${v});`, comment: '//', ret: 'return 0;', close: '}' },
   sh: { open: (n) => `${n}() {`, set: (n, v) => `${n}=${v}`, call: (n, v) => `${n} ${v}`, comment: '#', ret: 'return 0', close: '}' },
 };
 

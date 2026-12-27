@@ -1,4 +1,4 @@
-const TOKEN = /(\/\/.*$|#.*$)|("[^"]*"|'[^']*')|\b(function|const|return|while|true|def|int|std::string)\b/g;
+const TOKEN = /(\/\/.*$|#.*$)|("[^"]*"|'[^']*')|\b(function|const|return|while|true|def|int|char|void|std::string)\b/g;
 
 /** Tiny highlighter for the generated source: comments, strings and keywords. */
 export function Code({ children }: { children: string }) {
