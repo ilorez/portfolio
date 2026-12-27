@@ -1,4 +1,4 @@
-import { adventures, clubs } from '@/data/life';
+import { adventures, clubs, offTheClock } from '@/data/life';
 import { education, experience } from '@/data/experience';
 import { projects, type Project } from '@/data/projects';
 import { site, socials } from '@/data/site';
@@ -196,6 +196,12 @@ export function buildProgram(posts: { slug: string; title: string }[], notes: bo
         { ...adventure('  ride("Tangier", "Marrakech")', ride), breakpoint: true },
         adventure('  run("half marathon")', run),
         adventure('  hike("80 km")', hike),
+        {
+          code: `  wander("${offTheClock.group}")`,
+          run: true,
+          vars: { with: { text: offTheClock.group, href: offTheClock.url } },
+          say: `${offTheClock.text} ${offTheClock.group}.`,
+        },
         { code: '' },
         {
           code: '  write(blog)',

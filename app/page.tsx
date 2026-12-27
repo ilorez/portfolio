@@ -7,6 +7,7 @@ import { ProjectCard } from '@/components/ProjectCard';
 import { SocialIcons } from '@/components/SocialIcons';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { experience } from '@/data/experience';
+import { offTheClock } from '@/data/life';
 import { projects } from '@/data/projects';
 import { discord, site } from '@/data/site';
 import { formatDate, getPosts } from '@/lib/posts';
@@ -120,6 +121,13 @@ export default async function Home() {
             .
           </p>
         </Section>
+
+        <p className="text-sm text-muted">
+          {offTheClock.text}{' '}
+          <a href={offTheClock.url} className="textlink">
+            {offTheClock.group}
+          </a>
+        </p>
       </main>
     </div>
   );

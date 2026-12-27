@@ -14,6 +14,12 @@ export const clubs = {
   },
 };
 
+export const offTheClock = {
+  text: 'Off the clock: bikepacking and climbing with',
+  group: 'Elsewhere Boys',
+  url: 'https://www.instagram.com/elsewhere.boys/',
+};
+
 export const adventures: {
   id: string;
   title: string;
