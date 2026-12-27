@@ -171,7 +171,7 @@ export function buildProgram(posts: { slug: string; title: string }[], notes: bo
           run: true,
           into: 'work',
           vars: { places: experience.map((e) => e.company) },
-          say: 'I am now an intern in the Human Capital Division of MCSP. Before 1337 I did two internships: a startup, and the regional administration after the Al Haouz earthquake.',
+          say: 'I am now an intern in the Human Capital Division of UM6P. Before 1337 I did two internships: a startup, and the regional administration after the Al Haouz earthquake.',
         },
         { code: '' },
         { code: '  // strongest first' },

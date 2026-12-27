@@ -15,11 +15,11 @@ export interface Experience {
 
 export const experience: Experience[] = [
   {
-    slug: 'mcsp-human-capital-division',
+    slug: 'um6p-human-capital-division',
     title: 'Intern, Human Capital Division',
-    company: 'MCSP',
+    company: 'UM6P',
     dates: 'Current',
-    description: 'My current internship, in the Human Capital Division, a department of MCSP.',
+    description: 'My current internship, in the Human Capital Division, a department of UM6P.',
   },
   {
     slug: 'allobaba-software-developer-intern',
