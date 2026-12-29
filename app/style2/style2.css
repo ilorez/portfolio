@@ -17,7 +17,7 @@ body:has(.style2) { background: #f9efdc; }
   paint-order: stroke fill;
 }
 /* The paper of the drawing is not perfectly even: fade its sides into the page. */
-.style2 .portrait { mask-image: linear-gradient(to right, transparent, #000 5%, #000 93%, transparent), linear-gradient(to bottom, transparent, #000 6%); mask-composite: intersect; }
+.style2 .portrait { mask-image: linear-gradient(to right, transparent, #000 5%, #000 93%, transparent), linear-gradient(to bottom, transparent, #000 1.5%); mask-composite: intersect; }
 
 .style2 .round { transition: transform 0.15s; }
 .style2 .round:hover { transform: scale(1.08); }

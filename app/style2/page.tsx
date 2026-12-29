@@ -46,7 +46,7 @@ function Skills({ copy }: { copy?: true }) {
 export default function Style2() {
   return (
     <div className="style2 flex min-h-dvh flex-col bg-bg text-ink">
-      <header className="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-x-8 px-5 py-4 sm:px-10">
+      <header className="mx-auto flex w-full max-w-[100rem] flex-wrap items-center justify-between gap-x-8 px-5 py-4 sm:px-10">
         <p className={`${display.className} text-2xl`}>{site.handle}</p>
         <nav aria-label="Main" className="flex flex-wrap gap-x-6 font-medium max-sm:gap-x-4 max-sm:text-sm">
           {nav.map(([label, href]) => (
@@ -57,19 +57,22 @@ export default function Style2() {
         </nav>
       </header>
 
-      <main className="mx-auto grid w-full max-w-7xl grow items-center gap-10 px-5 pt-6 sm:px-10 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-20">
+      <main className="mx-auto grid w-full max-w-[100rem] grow items-center gap-8 px-5 pt-6 sm:px-10 lg:grid-cols-[minmax(0,1fr)_min(50vw,50rem)] lg:gap-0 lg:pt-0">
         <div>
           <h1 className={`${display.className} leading-[0.95] tracking-tight`}>
-            <span className="outlined block text-[clamp(3rem,13.5vw,7.25rem)] whitespace-nowrap lg:text-[clamp(4rem,7.1vw,6.75rem)]">FULL-STACK</span>{' '}
-            <span className="block text-[clamp(2.5rem,10vw,5.5rem)] lg:text-[clamp(3rem,6vw,5.5rem)]">Developer</span>
+            <span className="outlined block text-[clamp(3rem,13.5vw,7.25rem)] whitespace-nowrap lg:text-[min(6.75rem,calc((50vw-5rem)/6.6))]">FULL-STACK</span>{' '}
+            <span className="block text-[clamp(2.5rem,10vw,5.5rem)] lg:text-[clamp(3rem,5.6vw,6rem)]">Developer</span>
           </h1>
           <p className="mt-6 mb-8 max-w-[34rem] text-lg">{site.intro.split(/(?<=\.) /)[1]}</p>
           <SocialIcons />
         </div>
 
         {/* The drawing brings its own green panel, whose right edge is at 90% of the width. */}
-        <div className="relative w-full self-end max-lg:mx-auto max-lg:max-w-md lg:max-w-[min(34rem,calc((100dvh-11.5rem)*0.8))] lg:justify-self-end">
-          <Image src="/style2/portrait.webp" alt={`Drawing of ${site.name} in a burgundy sweater, a jacket over the arm`} width={720} height={960} preload sizes="(min-width: 1024px) 34rem, 28rem" className="portrait aspect-4/5 w-full object-cover object-bottom" />
+        <div className="relative self-end max-lg:-mx-3 sm:max-lg:mx-auto sm:max-lg:w-full sm:max-lg:max-w-2xl">
+          {/* As wide as it can be. When the window is low, the strip below covers the legs. */}
+          <div className="portrait overflow-hidden lg:max-h-[max(26rem,calc(100dvh-9.5rem))]">
+            <Image src="/style2/portrait.webp" alt={`Drawing of ${site.name} in a burgundy sweater, a jacket over the arm`} width={720} height={960} preload sizes="(min-width: 1024px) 50vw, 100vw" className="-mt-[14%] h-auto w-full" />
+          </div>
           <ul className="absolute top-1/2 left-[90%] grid -translate-x-1/2 -translate-y-1/2 gap-4">
             {buttons.map((b) => (
               <li key={b.label}>
@@ -84,7 +87,7 @@ export default function Style2() {
         </div>
       </main>
 
-      <section aria-label="Skills" className="mx-auto w-full max-w-7xl px-5 pb-6 sm:px-10">
+      <section aria-label="Skills" className="mx-auto w-full max-w-[100rem] px-5 pb-6 sm:px-10">
         <div className="strip overflow-hidden rounded-full border-2 border-ink py-3">
           <div className="roll flex w-max">
             <Skills />
