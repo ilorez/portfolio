@@ -1,15 +1,14 @@
 /* The hidden /style2 page has its own warm colours, the same in light and dark. */
 .style2 {
-  --bg: #f7efe3;
+  --bg: #f9efdc;
   --panel: #efe4d3;
   --ink: #2a2023;
   --muted: #64565a;
   --rule: #b9a995;
-  --sage: #9bbf9f;
   --wine: #7a1f2e;
   color-scheme: light;
 }
-body:has(.style2) { background: #f7efe3; }
+body:has(.style2) { background: #f9efdc; }
 
 /* The fill hides the lines inside the letters, so only the outline is left. */
 .style2 .outlined {
@@ -17,20 +16,8 @@ body:has(.style2) { background: #f7efe3; }
   -webkit-text-stroke: 0.05em var(--ink);
   paint-order: stroke fill;
 }
-.style2 .card { background: var(--sage); }
-
-/* The corner cut out of the card, with two small round corners where it meets the edge. */
-.style2 .notch { border-bottom-left-radius: 1.75rem; }
-.style2 .notch::before,
-.style2 .notch::after {
-  content: '';
-  position: absolute;
-  width: 1.75rem;
-  height: 1.75rem;
-  background: radial-gradient(circle at 0 100%, transparent 1.7rem, var(--bg) 1.75rem);
-}
-.style2 .notch::before { top: 0; right: calc(100% - 1px); }
-.style2 .notch::after { top: calc(100% - 1px); right: 0; }
+/* The paper of the drawing is not perfectly even: fade its sides into the page. */
+.style2 .portrait { mask-image: linear-gradient(to right, transparent, #000 5%, #000 93%, transparent), linear-gradient(to bottom, transparent, #000 6%); mask-composite: intersect; }
 
 .style2 .round { transition: transform 0.15s; }
 .style2 .round:hover { transform: scale(1.08); }

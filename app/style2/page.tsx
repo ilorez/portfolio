@@ -1,5 +1,3 @@
-import { existsSync } from 'node:fs';
-import { join } from 'node:path';
 import type { Metadata } from 'next';
 import { Red_Hat_Display } from 'next/font/google';
 import Image from 'next/image';
@@ -25,10 +23,6 @@ const nav = [
 ];
 
 const strip = ['Next.js', 'NestJS', 'C++', 'Docker', 'PostgreSQL', 'TypeScript', 'React.js', 'Python', 'Linux', 'Prisma'];
-
-const drawn = '/style2/portrait.png';
-// Until the drawn portrait is in public/style2, the photo of the front page stands in.
-const portrait = existsSync(join(process.cwd(), 'public', drawn)) ? drawn : '/photos/portrait.webp';
 
 const buttons = [
   { label: 'Contact me', href: '/contact', icon: 'M3 6.500h18v11H3zM3.500 7l8.500 6.500L20.500 7' },
@@ -63,7 +57,7 @@ export default function Style2() {
         </nav>
       </header>
 
-      <main className="mx-auto grid w-full max-w-7xl grow items-center gap-10 px-5 py-6 sm:px-10 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-20">
+      <main className="mx-auto grid w-full max-w-7xl grow items-center gap-10 px-5 pt-6 sm:px-10 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-20">
         <div>
           <h1 className={`${display.className} leading-[0.95] tracking-tight`}>
             <span className="outlined block text-[clamp(3rem,13.5vw,7.25rem)] whitespace-nowrap lg:text-[clamp(4rem,7.1vw,6.75rem)]">FULL-STACK</span>{' '}
@@ -73,12 +67,10 @@ export default function Style2() {
           <SocialIcons />
         </div>
 
-        <div className="relative ml-7 max-lg:max-w-lg">
-          <div className="card relative h-[min(34rem,62dvh)] min-h-96 overflow-hidden rounded-[2.5rem] rounded-tr-none">
-            <Image src={portrait} alt={`Portrait of ${site.name}`} fill preload sizes="(min-width: 1024px) 45vw, 100vw" className="object-cover object-top" />
-            <p className="notch absolute top-0 right-0 bg-bg pb-4 pl-6 text-sm font-semibold">{site.location}</p>
-          </div>
-          <ul className="absolute top-1/2 -left-7 grid -translate-y-1/2 gap-4">
+        {/* The drawing brings its own green panel, whose right edge is at 90% of the width. */}
+        <div className="relative w-full self-end max-lg:mx-auto max-lg:max-w-md lg:max-w-[min(34rem,calc((100dvh-11.5rem)*0.8))] lg:justify-self-end">
+          <Image src="/style2/portrait.webp" alt={`Drawing of ${site.name} in a burgundy sweater, a jacket over the arm`} width={720} height={960} preload sizes="(min-width: 1024px) 34rem, 28rem" className="portrait aspect-4/5 w-full object-cover object-bottom" />
+          <ul className="absolute top-1/2 left-[90%] grid -translate-x-1/2 -translate-y-1/2 gap-4">
             {buttons.map((b) => (
               <li key={b.label}>
                 <Link href={b.href} aria-label={b.label} title={b.label} className={`round grid size-14 place-items-center rounded-full border-4 border-bg ${b.main ? 'bg-(--wine) text-white' : 'bg-white'}`}>
@@ -92,7 +84,7 @@ export default function Style2() {
         </div>
       </main>
 
-      <section aria-label="Skills" className="mx-auto w-full max-w-7xl px-5 pt-4 pb-6 sm:px-10">
+      <section aria-label="Skills" className="mx-auto w-full max-w-7xl px-5 pb-6 sm:px-10">
         <div className="strip overflow-hidden rounded-full border-2 border-ink py-3">
           <div className="roll flex w-max">
             <Skills />
